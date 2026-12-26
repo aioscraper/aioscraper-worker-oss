@@ -23,6 +23,9 @@ import { createAllPornComicRoutes } from './platforms/allporncomic';
 import { createAZNudeRoutes, createAZMenRoutes } from './platforms/aznude';
 import { createKamaReels3Routes } from './platforms/kamareels3';
 import { createDesiTales2Routes } from './platforms/desitales2';
+import { createRedditRoutes } from './platforms/reddit';
+import { createImgurRoutes } from './platforms/imgur';
+import { createDownloaderRoutes } from './platforms/downloader';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -40,7 +43,7 @@ app.get('/', (c) =>
   c.json({
     ok: true,
     service: 'aioscraper-worker-oss',
-    platforms: ['notrack', 'tikporn', 'fyptt', 'fikfap', 'joporn', 'kkstories', 'camsoda', 'javguru', 'hentai20', 'xhamster', 'scored', 'xmovix', 'noodlemagazine', 'gifcandy', 'porngif-xxx', 'porngifs', 'cartoonporn', 'milfnut', 'allporncomic', 'fapnut', 'aznude', 'azmen', 'kamareels3', 'desitales2'],
+    platforms: ['notrack', 'tikporn', 'fyptt', 'fikfap', 'joporn', 'kkstories', 'camsoda', 'javguru', 'hentai20', 'xhamster', 'scored', 'xmovix', 'noodlemagazine', 'gifcandy', 'porngif-xxx', 'porngifs', 'cartoonporn', 'milfnut', 'allporncomic', 'fapnut', 'aznude', 'azmen', 'kamareels3', 'desitales2', 'reddit', 'imgur', 'downloader'],
     endpoints: [
       '/notrack/v1/search',
       '/tikporn/v1/videos',
@@ -218,6 +221,24 @@ app.get('/', (c) =>
       '/desitales2/v1/videos/comment',
       '/desitales2/v1/tube',
       '/desitales2/v1/tube-detail',
+      '/reddit/v1/posts',
+      '/reddit/v1/search',
+      '/reddit/v1/post',
+      '/reddit/v1/subreddit',
+      '/reddit/v1/subreddits',
+      '/reddit/v1/user',
+      '/reddit/v1/user-posts',
+      '/imgur/v1/gallery',
+      '/imgur/v1/search',
+      '/imgur/v1/tags',
+      '/imgur/v1/tag',
+      '/imgur/v1/post',
+      '/imgur/v1/comments',
+      '/imgur/v1/user',
+      '/imgur/v1/user-posts',
+      '/downloader/v1/download',
+      '/downloader/v1/bulk',
+      '/downloader/v1/mirrors',
     ],
   })
 );
@@ -248,6 +269,9 @@ app.route('/aznude', createAZNudeRoutes());
 app.route('/azmen', createAZMenRoutes());
 app.route('/kamareels3', createKamaReels3Routes());
 app.route('/desitales2', createDesiTales2Routes());
+app.route('/reddit', createRedditRoutes());
+app.route('/imgur', createImgurRoutes());
+app.route('/downloader', createDownloaderRoutes());
 
 app.notFound((c) => c.json({ ok: false, error: 'Endpoint not found' }, 404));
 

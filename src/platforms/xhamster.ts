@@ -227,8 +227,8 @@ function mapVideoItem(v: any) {
     title: v.title || '',
     type: isShort ? 'short' : 'video',
     url: pageUrl,
-    thumbnail: v.thumbURL || v.imageURL || '',
-    image: v.imageURL || v.thumbURL || '',
+    thumbnail: v.thumbURL || v.imageURL || v.posterUrl || v.posterURL || v.poster || v.thumbUrl || v.thumbnail || v.previewThumbURL || '',
+    image: v.imageURL || v.posterUrl || v.posterURL || v.thumbURL || v.thumbUrl || v.thumbnail || '',
     duration: formatDuration(v.duration),
     durationSeconds: typeof v.duration === 'number' ? v.duration : null,
     views: typeof v.views === 'number' ? v.views : null,
@@ -584,6 +584,8 @@ export async function handleXHamsterSearch(c: Context<{ Bindings: Env }>) {
     const rawVideos: any[] =
       initials.searchResult?.videoThumbProps ||
       initials.layoutPage?.videoListProps?.videoThumbProps ||
+      initials.trendingVideoListProps?.videoThumbProps ||
+      initials.videoListProps?.videoThumbProps ||
       [];
     const videos = rawVideos.filter((v) => !isPaidVideo(v)).map(mapVideoItem);
 
@@ -657,7 +659,7 @@ async function fetchXHamsterVideoDetails(
     description: vm.description || '',
     url: primaryUrl,
     pageUrl: vm.pageURL || pageRes.targetUrl,
-    thumbnail: vm.thumbURL || xp.poster || '',
+    thumbnail: vm.thumbURL || vm.imageURL || vm.posterUrl || vm.posterURL || xp.poster || vm.thumbUrl || '',
     duration: formatDuration(vm.duration ?? xp.duration),
     durationSeconds: typeof (vm.duration ?? xp.duration) === 'number' ? (vm.duration ?? xp.duration) : null,
     views: typeof vm.views === 'number' ? vm.views : null,
@@ -755,6 +757,8 @@ export async function handleXHamsterTube(c: Context<{ Bindings: Env }>) {
     const rawVideos: any[] =
       initials.searchResult?.videoThumbProps ||
       initials.layoutPage?.videoListProps?.videoThumbProps ||
+      initials.trendingVideoListProps?.videoThumbProps ||
+      initials.videoListProps?.videoThumbProps ||
       [];
 
     const items = rawVideos
@@ -1252,10 +1256,14 @@ async function fetchXHamsterShortsList(c: Context<{ Bindings: Env }>) {
     return { ok: false as const, status: 502, error: 'Failed to parse xHamster window.initials' };
   }
 
-  const rawVideos: any[] =
+  let rawVideos: any[] =
     initials.searchResult?.videoThumbProps ||
     initials.layoutPage?.videoListProps?.videoThumbProps ||
+    initials.trendingVideoListProps?.videoThumbProps ||
     [];
+  if (rawVideos.length === 0 && initials.layoutPage?.firstMomentProps) {
+    rawVideos = [initials.layoutPage.firstMomentProps];
+  }
 
   return {
     ok: true as const,
