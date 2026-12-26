@@ -146,16 +146,6 @@ async function fetchKRVideoDetails(rawId: string) {
   }
   const html = await res.text();
 
-  const sources: Array<{ quality: string; url: string; type: string }> = [];
-  const seen = new Set<string>();
-  for (const m of html.matchAll(/https:\/\/kamareels3\.com\/get_file\/[^"'\s]+\.mp4(?:\?[^"'\s]*)?/gi)) {
-    const u = m[0];
-    if (!seen.has(u)) {
-      seen.add(u);
-      sources.push({ quality: 'hd', url: u, type: 'mp4' });
-    }
-  }
-
   const title = decodeHtmlEntities(
     (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ||
       html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/i)?.[1] ||
@@ -167,6 +157,29 @@ async function fetchKRVideoDetails(rawId: string) {
     html.match(/<meta[^>]+property="og:description"[^>]+content="([^"]+)"/i)?.[1] || ''
   ).trim();
   const id = extractKRVideoId(targetUrl);
+
+  const thumbIds = thumbnail.match(/\/videos_screenshots\/(\d+)\/(\d+)\//i);
+  let cdnUrl = '';
+  if (thumbIds) {
+    cdnUrl = `https://cdn.kamareels3.com/${thumbIds[1]}/${thumbIds[2]}/${thumbIds[2]}.mp4`;
+  } else if (/^\d+$/.test(id)) {
+    const bucket = String(Math.floor(Number(id) / 1000) * 1000);
+    cdnUrl = `https://cdn.kamareels3.com/${bucket}/${id}/${id}.mp4`;
+  }
+
+  const sources: Array<{ quality: string; url: string; type: string }> = [];
+  if (cdnUrl) {
+    sources.push({ quality: 'hd', url: cdnUrl, type: 'mp4' });
+  } else {
+    const seen = new Set<string>();
+    for (const m of html.matchAll(/https:\/\/kamareels3\.com\/get_file\/[^"'\s]+\.mp4(?:\?[^"'\s]*)?/gi)) {
+      const u = m[0];
+      if (!seen.has(u)) {
+        seen.add(u);
+        sources.push({ quality: 'hd', url: u, type: 'mp4' });
+      }
+    }
+  }
 
   return {
     ok: true as const,
@@ -375,6 +388,7 @@ export async function handleKRTubeDetail(c: Context<{ Bindings: Env }>) {
       url: details.url,
       sources: details.sources,
       thumbnail: details.thumbnail,
+      video_need_proxy: true,
       views: null,
       likes: null,
       dislikes: null,

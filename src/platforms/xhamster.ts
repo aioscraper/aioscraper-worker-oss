@@ -95,83 +95,97 @@ async function fetchXHamsterPage(
   isCustomDomain: boolean,
   country: string | null
 ): Promise<FetchPageResult> {
-  const mirrors = [preferredDomain, ...KNOWN_MIRRORS.filter((m) => m !== preferredDomain)];
-  let lastStatus = 502;
-  let lastError = 'All xHamster mirrors failed';
+  const tryMirror = async (mirror: string): Promise<FetchPageResult> => {
+    const mirrorBase = `https://${mirror}`;
+    const targetUrl = `${mirrorBase}${pathAndQuery}`;
+    const headers: Record<string, string> = {
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': country ? `${country},en-US;q=0.9,en;q=0.8` : 'en-US,en;q=0.9',
+      Referer: `${mirrorBase}/`,
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    };
 
-  for (let i = 0; i < mirrors.length; i += 3) {
-    const batch = mirrors.slice(i, i + 3);
-    const results = await Promise.all(
-      batch.map(async (mirror): Promise<FetchPageResult> => {
-        const mirrorBase = `https://${mirror}`;
-        const targetUrl = `${mirrorBase}${pathAndQuery}`;
-        const headers: Record<string, string> = {
-          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': country ? `${country},en-US;q=0.9,en;q=0.8` : 'en-US,en;q=0.9',
-          Referer: `${mirrorBase}/`,
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        };
+    const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+    let mStatus = 502;
+    let mError = `${targetUrl} failed`;
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          headers,
+          signal: AbortSignal.timeout(5500),
+        });
+        const text = await res.text();
 
-        const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
-        let mStatus = 502;
-        let mError = `${targetUrl} failed`;
-        for (const url of candidates) {
-          try {
-            const res = await fetch(url, {
-              method: 'GET',
-              headers,
-              signal: AbortSignal.timeout(5500),
-            });
-            const text = await res.text();
-
-            if (res.ok && isXHamsterHtml(text)) {
-              return { ok: true, html: text, usedDomain: mirror, targetUrl };
-            }
-
-            if (
-              mirror === preferredDomain &&
-              isCustomDomain &&
-              !KNOWN_MIRRORS_SET.has(mirror) &&
-              res.ok &&
-              !isChallengeHtml(text) &&
-              text.length > 200
-            ) {
-              return {
-                ok: false,
-                status: 400,
-                error: 'Chosen domain is not a valid xHamster site',
-                domain: preferredDomain,
-              };
-            }
-
-            if (res.status === 404) {
-              return { ok: false, status: 404, error: `${targetUrl} returned HTTP 404` };
-            }
-
-            mStatus = res.status === 200 ? 502 : res.status;
-            mError = `${targetUrl} returned HTTP ${res.status}`;
-          } catch (err) {
-            mStatus = 502;
-            mError = err instanceof Error ? err.message : String(err);
-          }
+        if (res.ok && isXHamsterHtml(text)) {
+          return { ok: true, html: text, usedDomain: mirror, targetUrl };
         }
-        return { ok: false, status: mStatus, error: mError };
-      })
-    );
+
+        if (
+          mirror === preferredDomain &&
+          isCustomDomain &&
+          !KNOWN_MIRRORS_SET.has(mirror) &&
+          res.ok &&
+          !isChallengeHtml(text) &&
+          text.length > 200
+        ) {
+          return {
+            ok: false,
+            status: 400,
+            error: 'Chosen domain is not a valid xHamster site',
+            domain: preferredDomain,
+          };
+        }
+
+        if (res.status === 404) {
+          return { ok: false, status: 404, error: `${targetUrl} returned HTTP 404` };
+        }
+
+        mStatus = res.status === 200 ? 502 : res.status;
+        mError = `${targetUrl} returned HTTP ${res.status}`;
+      } catch (err) {
+        mStatus = 502;
+        mError = err instanceof Error ? err.message : String(err);
+      }
+    }
+    return { ok: false, status: mStatus, error: mError };
+  };
+
+  let firstFailure: { status: number; error: string } | null = null;
+
+  if (isCustomDomain) {
+    const customRes = await tryMirror(preferredDomain);
+    if (customRes.ok) return customRes;
+    if (customRes.status === 400 && customRes.domain) return customRes;
+    firstFailure = { status: customRes.status, error: customRes.error };
+  }
+
+  const fallbackMirrors = isCustomDomain
+    ? KNOWN_MIRRORS.filter((m) => m !== preferredDomain)
+    : [preferredDomain, ...KNOWN_MIRRORS.filter((m) => m !== preferredDomain)];
+
+  for (let i = 0; i < fallbackMirrors.length; i += 3) {
+    const batch = fallbackMirrors.slice(i, i + 3);
+    const results = await Promise.all(batch.map((mirror) => tryMirror(mirror)));
 
     const winner = results.find((r) => r.ok);
     if (winner) return winner;
     const customInvalid = results.find((r) => !r.ok && r.status === 400 && r.domain);
     if (customInvalid) return customInvalid;
-    const last = results[results.length - 1];
-    if (last && !last.ok) {
-      lastStatus = last.status;
-      lastError = last.error;
+    if (!firstFailure) {
+      const firstErr = results.find((r) => !r.ok);
+      if (firstErr && !firstErr.ok) {
+        firstFailure = { status: firstErr.status, error: firstErr.error };
+      }
     }
   }
 
-  return { ok: false, status: lastStatus, error: lastError };
+  return {
+    ok: false,
+    status: firstFailure?.status ?? 502,
+    error: firstFailure?.error ?? 'All xHamster mirrors failed',
+  };
 }
 
 function extractInitials(html: string): Record<string, any> | null {

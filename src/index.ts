@@ -22,6 +22,7 @@ import { createMilfNutRoutes, createFapNutRoutes } from './platforms/milfnut';
 import { createAllPornComicRoutes } from './platforms/allporncomic';
 import { createAZNudeRoutes, createAZMenRoutes } from './platforms/aznude';
 import { createKamaReels3Routes } from './platforms/kamareels3';
+import { createDesiTales2Routes } from './platforms/desitales2';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -39,7 +40,7 @@ app.get('/', (c) =>
   c.json({
     ok: true,
     service: 'aioscraper-worker-oss',
-    platforms: ['notrack', 'tikporn', 'fyptt', 'fikfap', 'joporn', 'kkstories', 'camsoda', 'javguru', 'hentai20', 'xhamster', 'scored', 'xmovix', 'noodlemagazine', 'gifcandy', 'porngif-xxx', 'porngifs', 'cartoonporn', 'milfnut', 'allporncomic', 'fapnut', 'aznude', 'azmen', 'kamareels3'],
+    platforms: ['notrack', 'tikporn', 'fyptt', 'fikfap', 'joporn', 'kkstories', 'camsoda', 'javguru', 'hentai20', 'xhamster', 'scored', 'xmovix', 'noodlemagazine', 'gifcandy', 'porngif-xxx', 'porngifs', 'cartoonporn', 'milfnut', 'allporncomic', 'fapnut', 'aznude', 'azmen', 'kamareels3', 'desitales2'],
     endpoints: [
       '/notrack/v1/search',
       '/tikporn/v1/videos',
@@ -205,6 +206,18 @@ app.get('/', (c) =>
       '/kamareels3/v1/comment',
       '/kamareels3/v1/tube',
       '/kamareels3/v1/tube-detail',
+      '/desitales2/v1/stories/search',
+      '/desitales2/v1/stories/browse',
+      '/desitales2/v1/stories/audio',
+      '/desitales2/v1/stories/story',
+      '/desitales2/v1/videos/search',
+      '/desitales2/v1/videos/browse',
+      '/desitales2/v1/videos/video',
+      '/desitales2/v1/videos/like',
+      '/desitales2/v1/videos/comments',
+      '/desitales2/v1/videos/comment',
+      '/desitales2/v1/tube',
+      '/desitales2/v1/tube-detail',
     ],
   })
 );
@@ -234,6 +247,7 @@ app.route('/fapnut', createFapNutRoutes());
 app.route('/aznude', createAZNudeRoutes());
 app.route('/azmen', createAZMenRoutes());
 app.route('/kamareels3', createKamaReels3Routes());
+app.route('/desitales2', createDesiTales2Routes());
 
 app.notFound((c) => c.json({ ok: false, error: 'Endpoint not found' }, 404));
 
