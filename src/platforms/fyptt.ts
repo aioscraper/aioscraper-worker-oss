@@ -307,6 +307,7 @@ export async function handleFypttVideo(c: Context<{ Bindings: Env }>) {
       canonicalUrl: resolved.canonicalUrl,
       url: resolved.url,
       sources: resolved.sources,
+      video_need_proxy: true,
     });
   } catch (err) {
     return c.json(
@@ -371,6 +372,7 @@ export async function handleFypttTube(c: Context<{ Bindings: Env }>) {
             thumbnail: item.thumbnail,
             url: r.ok ? r.url : '',
             sources: r.ok ? r.sources : [],
+            video_need_proxy: true,
             user: item.model || 'FYPTT',
             categories: item.categories,
           };
@@ -414,6 +416,7 @@ export async function handleFypttTubeDetail(c: Context<{ Bindings: Env }>) {
       type: 'shortz',
       url: resolved.url,
       sources: resolved.sources,
+      video_need_proxy: true,
       user: 'FYPTT',
       avatar: '',
     });
