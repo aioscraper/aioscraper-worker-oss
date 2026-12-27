@@ -29,6 +29,7 @@ import { createHdPlay4uRoutes } from './platforms/hdplay4u';
 import { createVidVaultRoutes } from './platforms/vidvault';
 import { createStreamRipRoutes } from './platforms/streamrip';
 import { createWatchlyRoutes } from './platforms/watchly';
+import { createAn1Routes } from './platforms/an1';
 import { createDownloaderRoutes } from './platforms/downloader';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -47,7 +48,7 @@ app.get('/', (c) =>
   c.json({
     ok: true,
     service: 'aioscraper-worker-oss',
-    platforms: ['notrack', 'tikporn', 'fyptt', 'fikfap', 'joporn', 'kkstories', 'camsoda', 'javguru', 'hentai20', 'xhamster', 'scored', 'xmovix', 'noodlemagazine', 'gifcandy', 'porngif-xxx', 'porngifs', 'cartoonporn', 'milfnut', 'allporncomic', 'fapnut', 'aznude', 'azmen', 'kamareels3', 'desitales2', 'reddit', 'imgur', 'downloader', 'hdplay4u', 'vidvault', 'streamrip', 'watchly'],
+    platforms: ['notrack', 'tikporn', 'fyptt', 'fikfap', 'joporn', 'kkstories', 'camsoda', 'javguru', 'hentai20', 'xhamster', 'scored', 'xmovix', 'noodlemagazine', 'gifcandy', 'porngif-xxx', 'porngifs', 'cartoonporn', 'milfnut', 'allporncomic', 'fapnut', 'aznude', 'azmen', 'kamareels3', 'desitales2', 'reddit', 'imgur', 'downloader', 'hdplay4u', 'vidvault', 'streamrip', 'watchly', 'an1'],
     endpoints: [
       '/notrack/v1/search',
       '/tikporn/v1/videos',
@@ -280,6 +281,7 @@ app.route('/hdplay4u', createHdPlay4uRoutes());
 app.route('/vidvault', createVidVaultRoutes());
 app.route('/streamrip', createStreamRipRoutes());
 app.route('/watchly', createWatchlyRoutes());
+app.route('/an1', createAn1Routes());
 
 app.notFound((c) => c.json({ ok: false, error: 'Endpoint not found' }, 404));
 
