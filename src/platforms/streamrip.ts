@@ -2,10 +2,6 @@ import { Hono } from 'hono';
 import type { Env } from '../lib/types';
 
 const STREAMRIP_BASE = 'https://streamrip.fun';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 function decodeHtml(str: string): string {
   return str
@@ -24,7 +20,7 @@ async function fetchStreamRip(targetUrl: string): Promise<Response> {
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
 

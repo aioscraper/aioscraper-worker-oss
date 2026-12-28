@@ -2,10 +2,6 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 export type DetectedPlatform = 'yt' | 'x' | 'fb' | 'ig' | 'tt' | 'other';
 export type MirrorName = 'genspark' | 'turboscribe' | 'snapwc' | 'snapany' | 'vidssave' | 'vidssave-net' | 'x-downloader';
@@ -81,15 +77,6 @@ async function fetchWithProxyFallback(url: string, init: RequestInit): Promise<R
     }
   } catch {
     // try proxy
-  }
-
-  for (const proxy of PROXY_BASES) {
-    try {
-      const res = await fetch(proxy + encodeURIComponent(url), { ...init, signal: AbortSignal.timeout(9000) });
-      if (res.ok) return res;
-    } catch {
-      // continue
-    }
   }
   return fetch(url, { ...init, signal: AbortSignal.timeout(9000) });
 }

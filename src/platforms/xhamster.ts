@@ -15,10 +15,6 @@ const KNOWN_MIRRORS = [
   'xhaccess.com',
 ];
 const KNOWN_MIRRORS_SET = new Set(KNOWN_MIRRORS);
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 const ORIENTATIONS = new Set(['straight', 'gay', 'shemale']);
 const SECTIONS = new Set(['all', 'hd', '4k', 'full-length', 'vr', 'shorts', 'all-time-history']);
@@ -106,7 +102,7 @@ async function fetchXHamsterPage(
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     };
 
-    const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+    const candidates = [targetUrl];
     let mStatus = 502;
     let mError = `${targetUrl} failed`;
     for (const url of candidates) {
@@ -854,7 +850,7 @@ async function fetchXHamsterFrontApi(
     };
 
     const candidates = allowProxy
-      ? [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))]
+      ? [targetUrl]
       : [targetUrl];
 
     for (const url of candidates) {

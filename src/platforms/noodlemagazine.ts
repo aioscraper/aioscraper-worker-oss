@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const NOODLE_BASE = 'https://noodlemagazine.com';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 function decodeHtmlEntities(str: string): string {
   return str
@@ -30,7 +26,7 @@ async function fetchNoodle(targetUrl: string, init?: RequestInit): Promise<Respo
 
   const method = (init?.method || 'GET').toUpperCase();
   const candidates =
-    method === 'GET' ? [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))] : [targetUrl];
+    method === 'GET' ? [targetUrl] : [targetUrl];
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;

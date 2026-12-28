@@ -2,10 +2,6 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 interface AZSiteConfig {
   platform: 'aznude' | 'azmen';
@@ -34,7 +30,7 @@ async function fetchAZHtml(targetUrl: string, baseUrl: string): Promise<Response
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
 
   for (const url of candidates) {
     try {

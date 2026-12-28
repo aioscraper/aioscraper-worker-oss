@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const CAMSODA_BASE = 'https://www.camsoda.com';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 async function fetchCamSoda(targetUrl: string): Promise<Response> {
   const headers: Record<string, string> = {
@@ -20,7 +16,7 @@ async function fetchCamSoda(targetUrl: string): Promise<Response> {
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
 
   for (const url of candidates) {
     try {

@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const H20_BASE = 'https://hentai20.io';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 function decodeHtml(str: string): string {
   return str
@@ -33,7 +29,7 @@ async function fetchH20(targetUrl: string): Promise<Response> {
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
 
   for (const url of candidates) {
     try {

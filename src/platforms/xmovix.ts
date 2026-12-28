@@ -2,10 +2,6 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 type XmovixLang = 'en' | 'ru' | 'de';
 
@@ -44,7 +40,7 @@ async function fetchXmovix(targetUrl: string, baseUrl: string, init?: RequestIni
 
   const method = (init?.method || 'GET').toUpperCase();
   const candidates =
-    method === 'GET' ? [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))] : [targetUrl];
+    method === 'GET' ? [targetUrl] : [targetUrl];
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;

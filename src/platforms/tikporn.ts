@@ -6,10 +6,6 @@ const TIKPORN_ENDPOINT = 'https://apiv2.tik.porn/getnextvideos';
 const TIKPORN_BASE = 'https://tik.porn';
 const DEFAULT_BUILD_ID = '9gy8UzstjL9G51otRd4EC';
 const BUILD_ID_TTL_MS = 60 * 60 * 1000;
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 let cachedBuildId: { id: string; expiresAt: number } | null = null;
 
@@ -41,7 +37,7 @@ async function fetchTikPornGet(targetUrl: string): Promise<Response> {
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
 
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
   for (const url of candidates) {
     try {
       const res = await fetch(url, { method: 'GET', headers });
@@ -251,10 +247,7 @@ async function fetchTikPorn(payload: Record<string, any>) {
   };
   const body = JSON.stringify(payload);
 
-  const attempts = [
-    TIKPORN_ENDPOINT,
-    ...PROXY_BASES.map((b) => `${b}${encodeURIComponent(TIKPORN_ENDPOINT)}`),
-  ];
+  const attempts = [TIKPORN_ENDPOINT];
 
   let lastStatus = 502;
   for (const url of attempts) {
@@ -742,24 +735,11 @@ export async function handleTikPornLike(c: Context<{ Bindings: Env }>) {
   };
 
   try {
-    let res = await fetch('https://apiv2.tik.porn/updaterating', {
+    const res = await fetch('https://apiv2.tik.porn/updaterating', {
       method: 'POST',
       headers,
       body: form,
     });
-    if (!res.ok) {
-      for (const base of PROXY_BASES) {
-        const pr = await fetch(`${base}${encodeURIComponent('https://apiv2.tik.porn/updaterating')}`, {
-          method: 'POST',
-          headers,
-          body: form,
-        }).catch(() => null);
-        if (pr && pr.ok) {
-          res = pr;
-          break;
-        }
-      }
-    }
 
     const data = await res.json().catch(() => null);
     if (!res.ok) {

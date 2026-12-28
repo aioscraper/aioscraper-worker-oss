@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const REDDIT_BASE = 'https://www.reddit.com';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 function decodeHtmlEntities(str: string): string {
   return str
@@ -41,8 +37,7 @@ async function fetchViaProxy(
   let lastStatus = 502;
   let lastError = `Failed to reach ${targetUrl}`;
 
-  for (const proxy of PROXY_BASES) {
-    const proxiedUrl = proxy + encodeURIComponent(targetUrl);
+  for (const proxiedUrl of [targetUrl]) {
     try {
       const res = await fetch(proxiedUrl, {
         method: 'GET',

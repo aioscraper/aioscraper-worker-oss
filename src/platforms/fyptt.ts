@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const FYPTT_BASE = 'https://fyptt.to';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 interface FypttCard {
   id: string;
@@ -39,7 +35,7 @@ async function fetchFypttHtml(targetUrl: string): Promise<Response> {
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
 
   for (const url of candidates) {
     try {
@@ -221,26 +217,7 @@ async function resolveFypttStream(opts: {
       return { ok: false, status: 502, error: `fyptt.to page returned HTTP ${pageRes.status}` };
     }
     const pageHtml = await pageRes.text();
-    let extracted = extractFileId(pageHtml);
-
-    if (!extracted) {
-      for (const proxyBase of PROXY_BASES) {
-        try {
-          const pRes = await fetch(proxyBase + encodeURIComponent(targetPage), {
-            headers: {
-              Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-              Referer: `${FYPTT_BASE}/`,
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-            },
-          });
-          if (pRes.ok) {
-            const pHtml = await pRes.text();
-            extracted = extractFileId(pHtml);
-            if (extracted) break;
-          }
-        } catch {}
-      }
-    }
+    const extracted = extractFileId(pageHtml);
 
     if (extracted) {
       fileid = extracted.fid;

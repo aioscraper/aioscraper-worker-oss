@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const HDPLAY_BASE = 'https://hdplay4u.net';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 const HDPLAY_FILTERS = {
   industries: [
@@ -79,7 +75,7 @@ async function fetchHdPlay(targetUrl: string): Promise<Response> {
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
 

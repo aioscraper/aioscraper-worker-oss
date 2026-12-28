@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const PORNGIFS_BASE = 'https://porngifs.com';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 function decodeHtmlEntities(str: string): string {
   return str
@@ -29,7 +25,7 @@ async function fetchPornGifsHtml(targetUrl: string): Promise<Response> {
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
 
   for (const url of candidates) {
     try {

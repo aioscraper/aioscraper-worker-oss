@@ -2,10 +2,6 @@ import { Hono } from 'hono';
 import type { Env } from '../lib/types';
 
 const WATCHLY_BASE = 'https://watchly.bz';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 async function fetchWatchly(targetUrl: string): Promise<Response> {
   const headers: Record<string, string> = {
@@ -15,7 +11,7 @@ async function fetchWatchly(targetUrl: string): Promise<Response> {
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
   };
 
-  for (const url of [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))]) {
+  for (const url of [targetUrl]) {
     try {
       const res = await fetch(url, { headers, signal: AbortSignal.timeout(9000) });
       if (res.ok) return res;

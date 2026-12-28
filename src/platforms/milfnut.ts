@@ -3,10 +3,6 @@ import type { Context } from 'hono';
 import type { Env } from '../lib/types';
 
 const MILFNUT_BASE = 'https://milfnut.com';
-const PROXY_BASES = [
-  'https://proxy.pixovia2.workers.dev/?url=',
-  'https://proxy.pixovia3.workers.dev/?url=',
-];
 
 function decodeHtmlEntities(str: string): string {
   return str
@@ -36,7 +32,7 @@ async function fetchSiteHtml(targetUrl: string, baseUrl: string): Promise<Respon
 
   let lastRes: Response | null = null;
   let lastErr: unknown = null;
-  const candidates = [targetUrl, ...PROXY_BASES.map((p) => p + encodeURIComponent(targetUrl))];
+  const candidates = [targetUrl];
 
   for (const url of candidates) {
     try {
@@ -195,6 +191,7 @@ async function fetchMilfNutVideoDetails(rawId: string, cfg: SiteConfig) {
     pageUrl: targetUrl,
     thumbnail,
     sources,
+    video_need_proxy: true,
     related: parseMilfNutVideos(html, cfg.host).filter((v) => v.slug !== slug).slice(0, 12),
   };
 }
@@ -360,6 +357,7 @@ function createWpNutRoutes(cfg: SiteConfig) {
         user: cfg.userLabel,
         avatar: '',
         description: details.description,
+        video_need_proxy: true,
       });
     } catch (err) {
       return c.json({ ok: false, error: `Failed to reach ${cfg.host} video page`, details: err instanceof Error ? err.message : String(err) }, 502);
